@@ -43,3 +43,8 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+###Data files ###
+songs.xml
+users.xml
+listens.xml
