@@ -1,6 +1,5 @@
 package service
 
-import model.Note
 import model.NoteItem
 import persistence.Serializer
 
