@@ -1,7 +1,6 @@
 package service
 
 import model.Item
-import model.Note
 import persistence.Serializer
 
 class ItemService (serializerType: Serializer) {

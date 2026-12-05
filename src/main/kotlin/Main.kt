@@ -1,27 +1,17 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
-import model.Item
-import model.Note
-import persistence.JSONSerializer
+import model.Song
 import persistence.XMLSerializer
-import service.ItemService
-import service.NoteItemService
-import service.NoteService
-import utils.readNextBoolean
+import service.SongService
 import utils.readNextInt
 import utils.readNextLine
-import utils.readValidCategory
-import utils.readValidPriority
 import java.io.File
 
-val noteService = NoteService(XMLSerializer(File("notes.xml")))
-//val noteService = NoteService(JSONSerializer(File("notes.json")))
-val itemService = ItemService(XMLSerializer(File("items.xml")))
-val noteItemService = NoteItemService(XMLSerializer(File("noteitems.xml")))
+val songService = SongService(XMLSerializer(File("songs.xml")))
 
 private val logger = KotlinLogging.logger {}
 
 fun main(){
-    logger.info { "Notes App Starting" }
+    logger.info { "Music App Starting" }
     runMenu()
 }
 
@@ -30,21 +20,14 @@ fun runMenu (){
     do {
         input = mainMenu()
         when(input) {
-            1 -> addNote()
-            2 -> listNotes()
-            3 -> updateNote()
-            4 -> deleteNote()
-            5 -> archiveNote()
-            6 -> searchNoteContents()
-            7 -> addItemToNote()
-            8 -> viewItemsForNote()
-            10 -> addItem()
-            11 -> listItems()
-            12 -> searchItemContents()
-            20 -> itemCountReport()
+            1 -> addSong()
+            2 -> listSongs()
+            3 -> updateSong()
+            4 -> deleteSong()
+            5 -> searchSongs()
             90 -> save()
             91 -> load()
-            0 -> logger.info { "Notes App Exiting" }
+            0 -> logger.info { "Music App Exiting" }
             else -> println("Invalid Option")
         }
     } while (input != 0)
@@ -53,30 +36,17 @@ fun runMenu (){
 fun mainMenu(): Int {
     print(""" 
          > ----------------------------------
-         > |        NOTE KEEPER APP         |
+         > |        MUSIC APP         |
          > ----------------------------------
-         > | NOTE MENU                      |
-         > |   1) Add a note                |
-         > |   2) List all notes            |
-         > |   3) Update a note             |
-         > |   4) Delete a note             |
-         > |   5) Archive a note            |
-         > |   6) Search note contents      |
-         > |   7) Add item to a note        |
-         > |   8) View items for a note     |
+         > |   SONG MENU                    |
+         > |   1) Add a song                |
+         > |   2) List all songs            |
+         > |   3) Update a songs            |
+         > |   4) Delete a song             |
+         > |   5) Search songs by Title     |
          > ----------------------------------
-         > | ITEM MENU                      |
-         > |   10) Add an item              |
-         > |   11) List all items           |
-         > |   12) Search item contents     |
-         > |   13) .....                    |
-         > ----------------------------------
-         > | REPORTS MENU                   |
-         > |   20) Items Report             |
-         > |   21) ....                     |
-         > ----------------------------------
-         > |   90) Save notes               |
-         > |   91) Load notes               |
+         > |   90) Save songs               |
+         > |   91) Load songs               |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -84,174 +54,83 @@ fun mainMenu(): Int {
     return readNextInt("==>> ")
 }
 
-fun addNote(){
+fun addSong(){
     val title = readNextLine("Title: ")
-    val body = readNextLine("Body: ")
-    val priority = readValidPriority("Priority (1-5): ")
-    val category = readValidCategory("Category: ")
+    val duration = readNextInt("Duration in seconds ")
+    val genre = readNextLine("Genre: ")
 
-    noteService.addNote(
-        Note(0, title, body, priority, category, false)
-    )
-
-    println("Note added")
-}
-
-fun listNotes() {
-    if (noteService.numberOfNotes() > 0){
-        val option = readNextInt(
-            """
-                  > --------------------------------
-                  > |   1) View ALL notes          |
-                  > |   2) View ACTIVE notes       |
-                  > |   3) View ARCHIVED notes     |
-                  > --------------------------------
-         > ==>> """.trimMargin(">")
-        )
-
-        when (option) {
-            1 -> noteService.getNotes().forEach {println(it)}
-            2 -> noteService.getActiveNotes().forEach {println(it)}
-            3 -> noteService.getArchivedNotes().forEach {println(it)}
-            else -> println("Invalid option entered: $option")
-        }
-    } else {
-        println("Option Invalid - No notes stored")
+    if (title.isBlank()|| duration<=0 || genre.isBlank()) {
+        println(" Invalid input! Song not added.")
+        return
     }
 
+
+   songService.addSong(Song(0 ,title, duration, genre))
+           println("Song added")
 }
 
-fun updateNote() {
-    val id = readNextInt("Enter ID: ")
+fun listSongs() {
+    if (songService.numberOfSongs() == 0) {
+        println("Song added")
+    } else {
+        songService.getSongs().forEach { println(it) }
+    }
+}
+
+fun updateSong() {
+    val id = readNextInt("Enter ID of the song: ")
     val title = readNextLine("Title: ")
-    val body = readNextLine("Body: ")
-    val priority = readValidPriority("Priority (1-5): ")
-    val category = readValidCategory("Category: ")
-    val isArchived = readNextBoolean("Archive the note (y/n): ")
+    val duration = readNextInt("Duration in seconds: ")
+    val genre = readNextLine("Genre: ")
 
-    val updated = Note(id, title, body, priority, category, isArchived)
+    if (title.isBlank() || duration <= 0 || genre.isBlank()) {
+        println("Invalid input. Song not updated.")
+        return
+    }
 
-    if (noteService.updateNote(id, updated)) {
-        println("Updated")
+    if (songService.updateSong(id, Song(id, title, duration, genre))) {
+        println("Song updated")
     } else {
-        println("Not found")
+        println("Song not found")
     }
 }
 
-fun deleteNote() {
-    val id = readNextInt("Enter ID: ")
-
-    if (noteService.deleteNote(id)) {
-        println("Deleted")
-    } else {
-        println("Not found")
-    }
-}
-
-fun archiveNote(){
-    noteService.getActiveNotes().forEach { println(it) }
-    val id = readNextInt("Enter ID of Note to be Archived: ")
-    if (noteService.archiveNote(id))
-        println("Archived")
-    else
-        println("Not found")
-}
-
-fun searchNoteContents() {
-    val content = readNextLine("Enter search contents: ")
-    if (content != ""){
-        noteService.searchNotesByContent(content).forEach {println(it)}
-    }
-}
-
-fun addItemToNote() {
-    val noteId = readNextInt("Enter Note ID: ")
-    if (noteService.findNoteById(noteId) != null) {
-        val itemId = readNextInt("Enter Item ID: ")
-        if (itemService.findItemById(itemId) != null) {
-            if (noteItemService.addItemToNote(noteId, itemId)){
-                println("Added")
-            }
-            else{
-                println("Item is already added to Note")
-            }
-        }
-        else{
-            println("Item not found")
-        }
-    } else {
-        println("Note not found")
-    }
-}
-
-fun viewItemsForNote() {
-    val id = readNextInt("Enter Note ID: ")
-    val itemsIds = noteItemService.getItemIdsForNote(id)
-    if (itemsIds.isNotEmpty()) {
-        itemsIds.forEach { itemId -> println(itemService.findItemById(itemId))}
-    }
-}
-
-
-//-----------------------------------------------------------------------
-//   Items Skeleton Code
-//-----------------------------------------------------------------------
-fun addItem() {
-    val description = readNextLine("Description: ")
-    val isCompleted = readNextBoolean("Completed (y/n): ")
-
-    itemService.addItem(
-        Item(0, description, isCompleted)
-    )
-    println("Item added")
-}
-
-fun listItems() {
-    if (itemService.getItems().isEmpty()) {
-        println("No items stored")
-    } else {
-        itemService.getItems().forEach { println(it) }
-    }
-}
-
-fun searchItemContents() {
-    val content = readNextLine("Enter search contents: ")
-    if (content != "") {
-        itemService.searchItemsByContent(content).forEach { println(it) }
-    }
-}
-
-fun itemCountReport(){
-    println("""
-        | ----------------------
-        | ITEM REPORT
-        | ----------------------
-        | Total Items:      ${itemService.numberOfItems()}
-        | Completed Items:  ${itemService.numberOfCompletedItems()}
-        | Incomplete Items: ${itemService.numberOfIncompleteItems()}
-        | ----------------------        
-    """.trimIndent())
-}
-
-//-----------------------------------------------------------------------
-//   Persistence
-//-----------------------------------------------------------------------
 
 fun save() {
     try {
-        noteService.store()
-        itemService.store()
-        noteItemService.store()
+        songService.store()
+        println("Song saved")
     } catch (e: Exception) {
-        System.err.println("Error writing to file: $e")
+        System.err.println(" Error writing to file: $e ")
+    }
+}
+
+fun deleteSong() {
+    val id = readNextInt("Enter ID of the song: ")
+
+    if (songService.deleteSongs(id)) {
+        println("Deleted")
+    } else {
+        println("Song not found")
+    }
+}
+
+
+fun searchSongs() {
+    val text = readNextLine("Enter title to search : ")
+    val results = songService.searchSongsByTitle(text)
+    if (results.isEmpty()){
+      println("No songs found")
+    }
+    else{
+        results.forEach{println(it)}
     }
 }
 
 fun load() {
     try {
-        noteItemService.load()
-        itemService.load()
-        noteService.load()
+        songService.load()
+       println(" Loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }
