@@ -1,17 +1,19 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Song
 import model.User
-import persistence.JSONSerializer
-import persistence.XMLSerializer
 import service.SongService
+import service.ListenService
+import persistence.XMLSerializer
 import service.UserService
 import utils.readNextInt
 import utils.readNextDouble
+import utils.readNextBoolean
 import utils.readNextLine
 import java.io.File
 
 val songService = SongService(XMLSerializer(File("songs.xml")))
 val userService = UserService(XMLSerializer(File("users.xml")))
+val listenService = ListenService(XMLSerializer(File("users.xml")))
 private val logger = KotlinLogging.logger {}
 
 fun main(){
@@ -34,6 +36,10 @@ fun runMenu (){
             12 -> updateUser()
             13 -> deleteUser()
             14 -> searchUsers()
+            20 -> recordListen()
+            21 -> listListens()
+            22 -> reportFrequentListeners()
+            23 -> reportUserSpending()
             90 -> save()
             91 -> load()
             0 -> logger.info { "Music App Exiting" }
@@ -60,7 +66,15 @@ fun mainMenu(): Int {
          > | 12) Update a users             |
          > | 13) Delete a users             |
          > | 14) Search user by name        |
-         > ---------------------------------
+         > ----------------------------------
+         > | LISTEN MENU                    |
+         > | 20) Record a listen            |
+         > | 21) List all listens           |
+         > ----------------------------------
+         > | REORT MENU                     |
+         > | 22) Users who Listened 3+      |
+         > | 23) User spending VS Budget    |
+         > ----------------------------------
          > |   90) Save songs               |
          > |   91) Load songs               |
          > ----------------------------------
@@ -116,6 +130,7 @@ fun save() {
     try {
         songService.store()
         userService.store()
+        listenService.store()
         println("Song saved")
     } catch (e: Exception) {
         System.err.println(" Error writing to file: $e ")
@@ -126,6 +141,7 @@ fun deleteSong() {
     val id = readNextInt("Enter ID of the song: ")
 
     if (songService.deleteSongs(id)) {
+        listenService.deleteListensForUser(id)
         println("Deleted")
     } else {
         println("Song not found")
@@ -150,6 +166,7 @@ fun load() {
     try {
         songService.load()
         userService.load()
+        listenService.load()
         println(" Loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
@@ -215,6 +232,7 @@ fun load() {
     fun deleteUser() {
         val id = readNextInt("Enter ID of the user: ")
         if (userService.deleteUser(id)) {
+            listenService.deleteListensForUser(id)
             println("User Deleted")
         }
         else{
@@ -222,13 +240,86 @@ fun load() {
         }
     }
 
-    fun searchUsers(){
+    fun searchUsers() {
         val text = readNextLine("Enter name or username to search : ")
         val result = userService.searchUsersByName(text)
         if (result.isEmpty()) {
             println("User not found")
-        }else {
+        } else {
             println("User found")
         }
+    }
+
+        fun recordListen() {
+            val userId = readNextInt("Enter ID of the user: ")
+            val user = userService.findUserById(userId)
+            if (user == null) {
+                println("User not found")
+                return
+            }
+            val songId = readNextInt("Enter song id: ")
+            val song = songService.findSongsById(songId)
+            if (song == null) {
+                println("Song not found")
+                return
+            }
+            val cost = readNextDouble(" Cost of this listen: ")
+            if (cost < 0) {
+                println("Invalid Cost! Listen not recorded")
+                return
+            }
+            val spent = listenService.totalSpentByUser(userId)
+            if (spent + cost > user.maxBudget) {
+                println(" Budget exceeded. Listen not recorded")
+                return
+            }
+            val finished = readNextBoolean("Did the user finish teh song (Y/N): ")
+            listenService.addListen(songId, userId, cost, finished)
+            println("Listen recorded")
         }
+
+
+        fun listListens() {
+            if (listenService.numberOfListens() == 0) {
+                println("No listens found")
+            } else {
+                listenService.getListens().forEach { println(it) }
+            }
+        }
+
+
+        fun reportFrequentListeners() {
+            val songId = readNextInt("Enter song id: ")
+            if (
+                songService.findSongsById(songId) == null) {
+                println("Song not found")
+                return
+            }
+            val frequent = userService.getUsers().filter {
+                listenService.numberOfListensByUserForSong(it.id, songId) > 3
+            }
+            if (frequent.isEmpty()) {
+                println(" No users listened to this song more tah 3 times ")
+            } else frequent.forEach { println(it) }
+        }
+
+
+        fun reportUserSpending() {
+            if (userService.numberOfUsers() == 0) {
+                println("No users found")
+                return
+            }
+
+            userService.getUsers().forEach {
+                val spent = listenService.totalSpentByUser(it.id)
+                val status = if (spent > it.maxBudget) "OVER BUDGET"
+                else "OK"
+                println("${it.username} | Budget: ${it.maxBudget} | Spent: $spent | $status")
+            }
+        }
+
+
+
+
+
 
