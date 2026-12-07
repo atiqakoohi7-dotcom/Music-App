@@ -6,10 +6,8 @@ data class User(
     var lastName: String = "",
     var username: String = "",
     var email: String = "",
-    var maxBudget : Double = 0.0,
-    var preferredGenre: String = ""
+    var maxBudget: Double = 0.0,
+    var preferredGenre: String = "",
 ) {
-    override fun toString(): String {
-        return " $id : $firstName $lastName | $username, $email  | Budget : $maxBudget | Genre : $preferredGenre"
-    }
+    override fun toString(): String = " $id : $firstName $lastName | $username, $email  | Budget : $maxBudget | Genre : $preferredGenre"
 }
