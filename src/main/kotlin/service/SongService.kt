@@ -3,6 +3,7 @@ package service
 import model.Song
 import persistence.Serializer
 
+// this class looks after all the songs
 class SongService(
     serializerType: Serializer,
 ) {
@@ -24,6 +25,8 @@ class SongService(
 
     fun deleteSongs(id: Int): Boolean = songs.removeIf { it.id == id }
 
+    // replaces the song that has this ID with the updated one
+    // gives false if the ID is not found
     fun updateSong(
         id: Int,
         updated: Song,
