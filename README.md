@@ -1,5 +1,5 @@
 # Music App
-A Kotlin console app to manage the songs, users and listens.
+A Kotlin  app to contorll the songs, users and listens.
 
 ## What it does
 
