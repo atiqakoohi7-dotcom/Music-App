@@ -40,6 +40,7 @@ fun runMenu (){
             21 -> listListens()
             22 -> reportFrequentListeners()
             23 -> reportUserSpending()
+            24 -> reportUsersByBudget()
             90 -> save()
             91 -> load()
             0 -> logger.info { "Music App Exiting" }
@@ -74,6 +75,7 @@ fun mainMenu(): Int {
          > | REORT MENU                     |
          > | 22) Users who Listened 3+      |
          > | 23) User spending VS Budget    |
+         > | 24) User by budget             |
          > ----------------------------------
          > |   90) Save songs               |
          > |   91) Load songs               |
@@ -317,6 +319,16 @@ fun load() {
                 println("${it.username} | Budget: ${it.maxBudget} | Spent: $spent | $status")
             }
         }
+fun reportUsersByBudget(){
+    if(userService.numberOfUsers() == 0) {
+        println("No users found")
+        return
+    }
+    userService.getUsers()
+        .sortedByDescending { it.maxBudget }
+        .forEach { println("${it.username} | Budget: ${it.maxBudget}")
+        }
+}
 
 
 
