@@ -1,13 +1,13 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Song
 import model.User
-import service.SongService
-import service.ListenService
 import persistence.XMLSerializer
+import service.ListenService
+import service.SongService
 import service.UserService
-import utils.readNextInt
-import utils.readNextDouble
 import utils.readNextBoolean
+import utils.readNextDouble
+import utils.readNextInt
 import utils.readNextLine
 import java.io.File
 
@@ -16,16 +16,16 @@ val userService = UserService(XMLSerializer(File("users.xml")))
 val listenService = ListenService(XMLSerializer(File("users.xml")))
 private val logger = KotlinLogging.logger {}
 
-fun main(){
+fun main() {
     logger.info { "Music App Starting" }
     runMenu()
 }
 
-fun runMenu (){
-    var input : Int
+fun runMenu() {
+    var input: Int
     do {
         input = mainMenu()
-        when(input) {
+        when (input) {
             1 -> addSong()
             2 -> listSongs()
             3 -> updateSong()
@@ -50,7 +50,8 @@ fun runMenu (){
 }
 
 fun mainMenu(): Int {
-    print(""" 
+    print(
+        """ 
          > ----------------------------------
          > |        MUSIC APP               |
          > ----------------------------------
@@ -82,23 +83,23 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
-fun addSong(){
+fun addSong() {
     val title = readNextLine("Title: ")
     val duration = readNextInt("Duration in seconds ")
     val genre = readNextLine("Genre: ")
 
-    if (title.isBlank()|| duration<=0 || genre.isBlank()) {
+    if (title.isBlank() || duration <= 0 || genre.isBlank()) {
         println(" Invalid input! Song not added.")
         return
     }
 
-
-   songService.addSong(Song(0 ,title, duration, genre))
-           println("Song added")
+    songService.addSong(Song(0, title, duration, genre))
+    println("Song added")
 }
 
 fun listSongs() {
@@ -127,7 +128,6 @@ fun updateSong() {
     }
 }
 
-
 fun save() {
     try {
         songService.store()
@@ -150,19 +150,15 @@ fun deleteSong() {
     }
 }
 
-
 fun searchSongs() {
     val text = readNextLine("Enter title to search : ")
     val results = songService.searchSongsByTitle(text)
-    if (results.isEmpty()){
-      println("No songs found")
-    }
-    else{
-        results.forEach{println(it)}
+    if (results.isEmpty()) {
+        println("No songs found")
+    } else {
+        results.forEach { println(it) }
     }
 }
-
-
 
 fun load() {
     try {
@@ -175,163 +171,178 @@ fun load() {
     }
 }
 
-    fun addUser(){
-        val firstName = readNextLine("Enter first name: ")
-        val lastName = readNextLine("Enter last name: ")
-        val username = readNextLine("Enter username : ")
-        val email = readNextLine("Enter email: ")
-        val maxBudget = readNextDouble("Enter maximum budget: ")
-        val perferredGenre = readNextLine("Enter your Preferred genre: ")
+fun addUser() {
+    val firstName = readNextLine("Enter first name: ")
+    val lastName = readNextLine("Enter last name: ")
+    val username = readNextLine("Enter username : ")
+    val email = readNextLine("Enter email: ")
+    val maxBudget = readNextDouble("Enter maximum budget: ")
+    val perferredGenre = readNextLine("Enter your Preferred genre: ")
 
-        if (firstName.isBlank() || firstName.isBlank() || lastName.isBlank() || lastName.isBlank() ||
-          username.isBlank() || email.isBlank() || maxBudget < 0 || perferredGenre.isBlank() )
-        {
-            println("Invalid input, User is not Added!")
-            return
-        }
-        if (userService.isUsernameTaken(username)){
-            println("Username is already taken!Try another one!")
-            return
-        }
-     userService.addUser(User(0, firstName, lastName, username, email , maxBudget ,perferredGenre))
-        println("User added")
+    if (firstName.isBlank() ||
+        firstName.isBlank() ||
+        lastName.isBlank() ||
+        lastName.isBlank() ||
+        username.isBlank() ||
+        email.isBlank() ||
+        maxBudget < 0 ||
+        perferredGenre.isBlank()
+    ) {
+        println("Invalid input, User is not Added!")
+        return
     }
-    fun listUsers() {
-        if (userService.numberOfUsers() ==0) {
-            println("No users found")
-        }else{
-            userService.getUsers().forEach { println(it) }
-        }
+    if (userService.isUsernameTaken(username)) {
+        println("Username is already taken!Try another one!")
+        return
     }
+    userService.addUser(User(0, firstName, lastName, username, email, maxBudget, perferredGenre))
+    println("User added")
+}
 
-    fun updateUser() {
-        val id = readNextInt("Enter ID of the user: ")
-        val existing = userService.findUserById(id)
-        if (existing == null) {
-            println("User not found")
-            return
-        }
-        val firstName = readNextLine("Enter first name: ")
-        val lastName = readNextLine("Enter last name: ")
-        val username = readNextLine("Enter username : ")
-        val email = readNextLine("Enter email: ")
-        val maxBudget = readNextDouble("Enter maximum budget: ")
-        val perferredGenre = readNextLine("Enter your Preferred genre: ")
-
-        if (firstName.isBlank() || firstName.isBlank() || lastName.isBlank() || lastName.isBlank() ||
-            username.isBlank() || email.isBlank() || maxBudget < 0|| perferredGenre.isBlank()
-            )
-        {
-            println("Invalid input, User is not Added!")
-            return
-        }
-
-        userService.updateUser(
-            id, User(id,firstName, lastName, username, email, maxBudget, perferredGenre))
-        println("User updated")
+fun listUsers() {
+    if (userService.numberOfUsers() == 0) {
+        println("No users found")
+    } else {
+        userService.getUsers().forEach { println(it) }
     }
+}
 
-    fun deleteUser() {
-        val id = readNextInt("Enter ID of the user: ")
-        if (userService.deleteUser(id)) {
-            listenService.deleteListensForUser(id)
-            println("User Deleted")
-        }
-        else{
-            println("User not found")
-        }
+fun updateUser() {
+    val id = readNextInt("Enter ID of the user: ")
+    val existing = userService.findUserById(id)
+    if (existing == null) {
+        println("User not found")
+        return
+    }
+    val firstName = readNextLine("Enter first name: ")
+    val lastName = readNextLine("Enter last name: ")
+    val username = readNextLine("Enter username : ")
+    val email = readNextLine("Enter email: ")
+    val maxBudget = readNextDouble("Enter maximum budget: ")
+    val perferredGenre = readNextLine("Enter your Preferred genre: ")
+
+    if (firstName.isBlank() ||
+        firstName.isBlank() ||
+        lastName.isBlank() ||
+        lastName.isBlank() ||
+        username.isBlank() ||
+        email.isBlank() ||
+        maxBudget < 0 ||
+        perferredGenre.isBlank()
+    ) {
+        println("Invalid input, User is not Added!")
+        return
     }
 
-    fun searchUsers() {
-        val text = readNextLine("Enter name or username to search : ")
-        val result = userService.searchUsersByName(text)
-        if (result.isEmpty()) {
-            println("User not found")
-        } else {
-            println("User found")
-        }
+    userService.updateUser(
+        id,
+        User(id, firstName, lastName, username, email, maxBudget, perferredGenre),
+    )
+    println("User updated")
+}
+
+fun deleteUser() {
+    val id = readNextInt("Enter ID of the user: ")
+    if (userService.deleteUser(id)) {
+        listenService.deleteListensForUser(id)
+        println("User Deleted")
+    } else {
+        println("User not found")
     }
+}
 
-        fun recordListen() {
-            val userId = readNextInt("Enter ID of the user: ")
-            val user = userService.findUserById(userId)
-            if (user == null) {
-                println("User not found")
-                return
-            }
-            val songId = readNextInt("Enter song id: ")
-            val song = songService.findSongsById(songId)
-            if (song == null) {
-                println("Song not found")
-                return
-            }
-            val cost = readNextDouble(" Cost of this listen: ")
-            if (cost < 0) {
-                println("Invalid Cost! Listen not recorded")
-                return
-            }
-            val spent = listenService.totalSpentByUser(userId)
-            if (spent + cost > user.maxBudget) {
-                println(" Budget exceeded. Listen not recorded")
-                return
-            }
-            val finished = readNextBoolean("Did the user finish teh song (Y/N): ")
-            listenService.addListen(songId, userId, cost, finished)
-            println("Listen recorded")
+fun searchUsers() {
+    val text = readNextLine("Enter name or username to search : ")
+    val result = userService.searchUsersByName(text)
+    if (result.isEmpty()) {
+        println("User not found")
+    } else {
+        println("User found")
+    }
+}
+
+fun recordListen() {
+    val userId = readNextInt("Enter ID of the user: ")
+    val user = userService.findUserById(userId)
+    if (user == null) {
+        println("User not found")
+        return
+    }
+    val songId = readNextInt("Enter song id: ")
+    val song = songService.findSongsById(songId)
+    if (song == null) {
+        println("Song not found")
+        return
+    }
+    val cost = readNextDouble(" Cost of this listen: ")
+    if (cost < 0) {
+        println("Invalid Cost! Listen not recorded")
+        return
+    }
+    val spent = listenService.totalSpentByUser(userId)
+    if (spent + cost > user.maxBudget) {
+        println(" Budget exceeded. Listen not recorded")
+        return
+    }
+    val finished = readNextBoolean("Did the user finish teh song (Y/N): ")
+    listenService.addListen(songId, userId, cost, finished)
+    println("Listen recorded")
+}
+
+fun listListens() {
+    if (listenService.numberOfListens() == 0) {
+        println("No listens found")
+    } else {
+        listenService.getListens().forEach { println(it) }
+    }
+}
+
+fun reportFrequentListeners() {
+    val songId = readNextInt("Enter song id: ")
+    if (
+        songService.findSongsById(songId) == null
+    ) {
+        println("Song not found")
+        return
+    }
+    val frequent =
+        userService.getUsers().filter {
+            listenService.numberOfListensByUserForSong(it.id, songId) > 3
         }
+    if (frequent.isEmpty()) {
+        println(" No users listened to this song more tah 3 times ")
+    } else {
+        frequent.forEach { println(it) }
+    }
+}
 
-
-        fun listListens() {
-            if (listenService.numberOfListens() == 0) {
-                println("No listens found")
-            } else {
-                listenService.getListens().forEach { println(it) }
-            }
-        }
-
-
-        fun reportFrequentListeners() {
-            val songId = readNextInt("Enter song id: ")
-            if (
-                songService.findSongsById(songId) == null) {
-                println("Song not found")
-                return
-            }
-            val frequent = userService.getUsers().filter {
-                listenService.numberOfListensByUserForSong(it.id, songId) > 3
-            }
-            if (frequent.isEmpty()) {
-                println(" No users listened to this song more tah 3 times ")
-            } else frequent.forEach { println(it) }
-        }
-
-
-        fun reportUserSpending() {
-            if (userService.numberOfUsers() == 0) {
-                println("No users found")
-                return
-            }
-
-            userService.getUsers().forEach {
-                val spent = listenService.totalSpentByUser(it.id)
-                val status = if (spent > it.maxBudget) "OVER BUDGET"
-                else "OK"
-                println("${it.username} | Budget: ${it.maxBudget} | Spent: $spent | $status")
-            }
-        }
-fun reportUsersByBudget(){
-    if(userService.numberOfUsers() == 0) {
+fun reportUserSpending() {
+    if (userService.numberOfUsers() == 0) {
         println("No users found")
         return
     }
-    userService.getUsers()
-        .sortedByDescending { it.maxBudget }
-        .forEach { println("${it.username} | Budget: ${it.maxBudget}")
-        }
+
+    userService.getUsers().forEach {
+        val spent = listenService.totalSpentByUser(it.id)
+        val status =
+            if (spent > it.maxBudget) {
+                "OVER BUDGET"
+            } else {
+                "OK"
+            }
+        println("${it.username} | Budget: ${it.maxBudget} | Spent: $spent | $status")
+    }
 }
 
-
-
-
-
-
+fun reportUsersByBudget() {
+    if (userService.numberOfUsers() == 0) {
+        println("No users found")
+        return
+    }
+    userService
+        .getUsers()
+        .sortedByDescending { it.maxBudget }
+        .forEach {
+            println("${it.username} | Budget: ${it.maxBudget}")
+        }
+}

@@ -3,12 +3,14 @@ package service
 import model.Song
 import persistence.Serializer
 
-class SongService(serializerType: Serializer){
-
+class SongService(
+    serializerType: Serializer,
+) {
     private var serializer: Serializer = serializerType
 
     private var songs = ArrayList<Song>()
     private var lastId = 0
+
     private fun getId(): Int = lastId++
 
     fun addSong(song: Song) {
@@ -20,13 +22,12 @@ class SongService(serializerType: Serializer){
 
     fun findSongsById(id: Int): Song? = songs.find { it.id == id }
 
+    fun deleteSongs(id: Int): Boolean = songs.removeIf { it.id == id }
 
-
-    fun deleteSongs(id: Int): Boolean =
-        songs.removeIf { it.id == id }
-
-
-    fun updateSong(id: Int, updated: Song): Boolean {
+    fun updateSong(
+        id: Int,
+        updated: Song,
+    ): Boolean {
         val index = songs.indexOfFirst { it.id == id }
         if (index != -1) {
             updated.id = id
@@ -38,11 +39,9 @@ class SongService(serializerType: Serializer){
 
     fun numberOfSongs(): Int = songs.size
 
-
-
-
-    fun searchSongsByTitle(text: String) = songs
-        .filter { it.title.contains(text, ignoreCase = true) }
+    fun searchSongsByTitle(text: String) =
+        songs
+            .filter { it.title.contains(text, ignoreCase = true) }
 
     fun load() {
         val array = serializer.read(Array<Song>::class.java)

@@ -1,5 +1,8 @@
 plugins {
     kotlin("jvm") version "2.3.21"
+    id("org.jetbrains.dokka") version "2.2.0"
+    jacoco
+    id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
     application
 }
 
@@ -20,6 +23,7 @@ dependencies {
     implementation("tools.jackson.core:jackson-databind:3.1.4")
     implementation("tools.jackson.module:jackson-module-kotlin:3.1.4")
     implementation("tools.jackson.dataformat:jackson-dataformat-xml:3.1.4")
+    implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.2.0")
 }
 
 kotlin {
@@ -35,5 +39,19 @@ application {
 
 tasks.named<JavaExec>("run") {
     standardInput = System.`in`
+}
+tasks.test {
+    useJUnitPlatform()
+    // report is always generated after tests run
+    finalizedBy(tasks.jacocoTestReport)
+}
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "MainKt"
+    }
+    configurations["compileClasspath"].forEach { file: File ->
+        from(zipTree(file.absoluteFile))
+    }
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
