@@ -11,16 +11,19 @@ import utils.readNextInt
 import utils.readNextLine
 import java.io.File
 
+// the services, each one saves to its own file
 val songService = SongService(XMLSerializer(File("songs.xml")))
 val userService = UserService(XMLSerializer(File("users.xml")))
 val listenService = ListenService(XMLSerializer(File("users.xml")))
 private val logger = KotlinLogging.logger {}
 
+// This part start the app
 fun main() {
     logger.info { "Music App Starting" }
     runMenu()
 }
 
+// showa the menu until teh user types 0
 fun runMenu() {
     var input: Int
     do {
@@ -49,6 +52,7 @@ fun runMenu() {
     } while (input != 0)
 }
 
+// print menu and returns teh number the user interd
 fun mainMenu(): Int {
     print(
         """ 
@@ -88,6 +92,7 @@ fun mainMenu(): Int {
     return readNextInt("==>> ")
 }
 
+// add songs + destails of the songs
 fun addSong() {
     val title = readNextLine("Title: ")
     val duration = readNextInt("Duration in seconds ")
@@ -128,6 +133,7 @@ fun updateSong() {
     }
 }
 
+// saves the songs, users and listens to their files
 fun save() {
     try {
         songService.store()
@@ -160,6 +166,7 @@ fun searchSongs() {
     }
 }
 
+// loads the songs, users and listens from their files
 fun load() {
     try {
         songService.load()
@@ -171,6 +178,8 @@ fun load() {
     }
 }
 
+// asks for the user details and adds the user
+// the username must not be used by someone else
 fun addUser() {
     val firstName = readNextLine("Enter first name: ")
     val lastName = readNextLine("Enter last name: ")
@@ -261,6 +270,8 @@ fun searchUsers() {
     }
 }
 
+// records a listen
+// checks the user and song are there and the cost is not below 0
 fun recordListen() {
     val userId = readNextInt("Enter ID of the user: ")
     val user = userService.findUserById(userId)
@@ -279,6 +290,7 @@ fun recordListen() {
         println("Invalid Cost! Listen not recorded")
         return
     }
+    // money spent already and this listen must not be more than the budget
     val spent = listenService.totalSpentByUser(userId)
     if (spent + cost > user.maxBudget) {
         println(" Budget exceeded. Listen not recorded")
@@ -297,6 +309,7 @@ fun listListens() {
     }
 }
 
+// report: users who listened to one song more than 3 times
 fun reportFrequentListeners() {
     val songId = readNextInt("Enter song id: ")
     if (
@@ -305,6 +318,7 @@ fun reportFrequentListeners() {
         println("Song not found")
         return
     }
+    // only keep the users with more than 3 listens of this song
     val frequent =
         userService.getUsers().filter {
             listenService.numberOfListensByUserForSong(it.id, songId) > 3
@@ -316,6 +330,7 @@ fun reportFrequentListeners() {
     }
 }
 
+// report: shows the budget and the money spent for each user
 fun reportUserSpending() {
     if (userService.numberOfUsers() == 0) {
         println("No users found")
@@ -334,6 +349,7 @@ fun reportUserSpending() {
     }
 }
 
+// report: users from the biggest budget to the smallest
 fun reportUsersByBudget() {
     if (userService.numberOfUsers() == 0) {
         println("No users found")
